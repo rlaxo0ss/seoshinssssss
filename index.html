@@ -1,1 +1,1414 @@
 
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIT QUEST 3.0 - AI PUSH UP</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg:#0d0b19;
+  --card:#1c1830;
+  --purple:#9b70ff;
+  --green:#45f0ad;
+  --red:#ff7185;
+  --muted:#aaa4bd;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  padding:24px 14px 50px;
+  background:radial-gradient(ellipse at top,#30234c,transparent 60%),var(--bg);
+  color:white;
+  font-family:'Noto Sans KR',sans-serif;
+}
+
+.container {max-width:900px;margin:auto}
+
+header {text-align:center;margin-bottom:26px}
+
+.logo {
+  font:700 13px Orbitron;
+  color:var(--green);
+  letter-spacing:5px;
+}
+
+h1 {
+  font:800 clamp(27px,7vw,43px) Orbitron;
+  margin:12px 0;
+  text-shadow:0 0 20px #9b70ff80;
+}
+
+header p {font-size:13px;color:var(--muted)}
+
+.card {
+  background:linear-gradient(145deg,#211c36,#171426);
+  border:1px solid #403555;
+  border-radius:18px;
+  padding:21px;
+  margin-bottom:17px;
+  box-shadow:0 8px 25px #0003;
+}
+
+.card-title {
+  font-size:13px;
+  color:var(--muted);
+  letter-spacing:2px;
+  font-weight:700;
+  margin-bottom:17px;
+}
+
+.profile {display:flex;align-items:center;gap:15px}
+
+.avatar {
+  width:58px;height:58px;
+  border-radius:16px;
+  display:grid;place-items:center;
+  background:#34244e;font-size:30px;
+}
+
+.profile-info {flex:1}
+.profile-info strong {font-size:19px}
+
+.level {
+  font:12px Orbitron;
+  color:var(--green);
+  margin-top:5px;
+}
+
+.exp-info {
+  display:flex;justify-content:space-between;
+  color:var(--muted);font-size:11px;
+  margin:17px 0 7px;
+}
+
+.bar {
+  height:9px;background:#39324d;
+  border-radius:20px;overflow:hidden;
+}
+
+.bar-fill {
+  height:100%;width:0%;
+  background:linear-gradient(90deg,#8b61ff,#45f0ad);
+  transition:width .3s;
+}
+
+.timer-card {text-align:center;padding:27px 18px}
+
+.phase {
+  color:var(--green);
+  letter-spacing:4px;font-size:13px;
+  font-weight:900;
+}
+
+.timer {
+  font:800 clamp(43px,11vw,80px) Orbitron;
+  margin:20px 0;
+  text-shadow:0 0 30px #9b70ff90;
+  font-variant-numeric:tabular-nums;
+}
+
+.timer-bar {max-width:430px;margin:auto}
+
+.round-text {
+  color:var(--muted);
+  font-size:13px;margin:17px 0;
+}
+
+.controls {
+  display:flex;justify-content:center;
+  flex-wrap:wrap;gap:10px;margin-top:20px;
+}
+
+button {
+  border:0;padding:13px 17px;
+  border-radius:10px;font-weight:900;
+  font-size:13px;cursor:pointer;
+  transition:.2s;
+}
+
+button:hover {filter:brightness(1.15);transform:translateY(-2px)}
+button:disabled {opacity:.4;cursor:not-allowed;transform:none}
+
+.primary {background:var(--green);color:#101b18}
+.secondary {background:#493768;color:white}
+.danger {background:#512839;color:#ffb3c4}
+.gray {background:#343047;color:white}
+
+input {
+  background:#110f1e;color:white;
+  border:1px solid #51436c;
+  border-radius:10px;padding:12px;
+  font-size:16px;outline:none;
+  min-width:0;width:100%;
+}
+
+input:focus {border-color:var(--green)}
+
+label {
+  display:block;color:var(--muted);
+  font-size:12px;margin-bottom:8px;
+}
+
+.name-input {margin-bottom:17px}
+
+.time-inputs {
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.time-inputs input {
+  text-align:center;font:700 22px Orbitron;
+  padding:14px 5px;color:var(--green);
+}
+
+.hint {
+  font-size:11px;color:var(--muted);
+  margin-top:12px;line-height:1.7;
+}
+
+.stats {
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.stat {
+  text-align:center;padding:16px 5px;
+  background:#110f1e;border-radius:13px;
+  border:1px solid #38304c;
+}
+
+.number {
+  font:700 clamp(17px,4vw,25px) Orbitron;
+  color:var(--green);overflow-wrap:anywhere;
+}
+
+.stat small {
+  display:block;color:var(--muted);
+  font-size:11px;margin-top:8px;
+}
+
+/* 카메라 */
+.camera-stage {
+  position:relative;
+  width:100%;
+  aspect-ratio:4/3;
+  background:#080710;
+  border:1px solid #493b65;
+  border-radius:13px;
+  overflow:hidden;
+}
+
+.camera-stage video,
+.camera-stage canvas {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  transform:scaleX(-1);
+}
+
+.camera-stage canvas {pointer-events:none}
+
+.camera-placeholder {
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  color:var(--muted);
+  text-align:center;
+  padding:20px;
+  font-size:13px;
+  line-height:1.8;
+  pointer-events:none;
+}
+
+.camera-placeholder strong {
+  font-size:38px;
+  margin-bottom:10px;
+}
+
+.camera-stage.active .camera-placeholder {display:none}
+
+.ai-status {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#110f1e;
+  padding:13px;
+  border-radius:11px;
+  margin-top:13px;
+}
+
+.ai-status span:first-child {
+  font-size:12px;color:var(--muted);
+}
+
+.ai-status strong {font-size:13px;color:var(--green)}
+
+.analysis-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;margin-top:13px;
+}
+
+.analysis-box {
+  background:#110f1e;
+  border:1px solid #38304c;
+  border-radius:11px;padding:14px;
+}
+
+.analysis-box small {
+  color:var(--muted);display:block;
+  font-size:11px;margin-bottom:8px;
+}
+
+.analysis-box strong {
+  font-size:15px;
+}
+
+.rep-number {
+  text-align:center;
+  font:800 55px Orbitron;
+  color:var(--green);
+  padding:10px;
+}
+
+.history-item {
+  display:flex;align-items:center;
+  justify-content:space-between;
+  gap:10px;padding:14px 0;
+  border-bottom:1px solid #38304c;
+}
+
+.history-info {min-width:0;flex:1}
+.history-info strong {font-size:13px;overflow-wrap:anywhere}
+.history-info small {
+  display:block;color:var(--muted);
+  font-size:11px;margin-top:5px;
+}
+
+.history-right {text-align:right;white-space:nowrap}
+.history-right strong {color:var(--green);font:12px Orbitron}
+
+.delete-item {
+  padding:7px 9px;margin-left:5px;
+  background:#512839;color:#ffb3c4;
+}
+
+.empty {
+  text-align:center;color:var(--muted);
+  padding:22px;font-size:13px;
+}
+
+.notice {
+  text-align:center;color:var(--muted);
+  font-size:11px;line-height:1.8;margin-top:25px;
+}
+
+@media(max-width:450px) {
+  .card {padding:16px}
+  .controls button {padding:12px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="logo">FIT QUEST SYSTEM</div>
+  <h1>FIT QUEST</h1>
+  <p>AI PUSH-UP EDITION · YOUR BODY IS YOUR BEST CHARACTER</p>
+</header>
+
+<!-- PLAYER -->
+<section class="card">
+  <div class="profile">
+    <div class="avatar">🏆</div>
+    <div class="profile-info">
+      <strong>MY PLAYER</strong>
+      <div class="level" id="levelText">LEVEL 1</div>
+    </div>
+  </div>
+
+  <div class="exp-info">
+    <span>EXPERIENCE POINT</span>
+    <span id="expText">0 / 100 EXP</span>
+  </div>
+  <div class="bar">
+    <div class="bar-fill" id="expBar"></div>
+  </div>
+</section>
+
+<!-- TIMER -->
+<section class="card timer-card">
+  <div class="phase" id="phase">READY</div>
+  <div class="timer" id="timer">00:10:00</div>
+
+  <div class="timer-bar">
+    <div class="bar">
+      <div class="bar-fill" id="timerBar"></div>
+    </div>
+  </div>
+
+  <div class="round-text" id="timerInfo">
+    운동 시간을 설정해 주세요.
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="startBtn">▶ START</button>
+    <button class="secondary" id="pauseBtn" disabled>Ⅱ PAUSE</button>
+    <button class="danger" id="finishBtn" disabled>✓ 운동 완료</button>
+    <button class="gray" id="resetBtn">↻ RESET</button>
+  </div>
+</section>
+
+<!-- TIMER SETTINGS -->
+<section class="card">
+  <div class="card-title">⚙ TIMER SETTINGS</div>
+
+  <div class="name-input">
+    <label for="exerciseName">운동 이름</label>
+    <input id="exerciseName" maxlength="40" value="팔굽혀펴기">
+  </div>
+
+  <label>운동 시간 설정</label>
+  <div class="time-inputs">
+    <div>
+      <input type="number" id="hours" min="0" max="99" value="0">
+      <div class="hint" style="text-align:center">시간</div>
+    </div>
+    <div>
+      <input type="number" id="minutes" min="0" max="59" value="10">
+      <div class="hint" style="text-align:center">분</div>
+    </div>
+    <div>
+      <input type="number" id="seconds" min="0" max="59" value="0">
+      <div class="hint" style="text-align:center">초</div>
+    </div>
+  </div>
+</section>
+
+<!-- AI CAMERA -->
+<section class="card">
+  <div class="card-title">📷 AI POSE ANALYSIS</div>
+
+  <div class="camera-stage" id="cameraStage">
+
+    <video id="video" autoplay muted playsinline></video>
+
+    <canvas id="poseCanvas"></canvas>
+
+    <div class="camera-placeholder">
+      <strong>📷</strong>
+      카메라를 켜면 전신 자세 분석이 시작됩니다.<br>
+      팔굽혀펴기는 옆모습으로 촬영해 주세요.
+    </div>
+
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="cameraBtn">📷 카메라 켜기</button>
+    <button class="danger" id="cameraOffBtn" disabled>카메라 끄기</button>
+  </div>
+
+  <div class="ai-status">
+    <span>AI 인식 상태</span>
+    <strong id="aiStatus">대기 중</strong>
+  </div>
+
+  <div class="analysis-grid">
+
+    <div class="analysis-box">
+      <small>현재 자세</small>
+      <strong id="poseStatus">분석 대기</strong>
+    </div>
+
+    <div class="analysis-box">
+      <small>팔꿈치 각도</small>
+      <strong id="elbowAngle">--°</strong>
+    </div>
+
+    <div class="analysis-box">
+      <small>몸통 정렬</small>
+      <strong id="bodyStatus">--</strong>
+    </div>
+
+    <div class="analysis-box">
+      <small>동작 단계</small>
+      <strong id="movementStatus">대기 중</strong>
+    </div>
+
+  </div>
+
+  <div class="card" style="padding:14px;margin:13px 0 0;background:#110f1e">
+    <div class="card-title" style="margin-bottom:5px">
+      PUSH-UP COUNTER
+    </div>
+    <div class="rep-number" id="repCount">0</div>
+    <div style="text-align:center;color:var(--muted);font-size:11px">
+      올바른 자세 조건을 충족한 반복 횟수
+    </div>
+  </div>
+
+  <div class="ai-status">
+    <span>자세 코칭</span>
+    <strong id="coachText">카메라를 켜 주세요.</strong>
+  </div>
+
+  <div class="hint">
+    • 전신이 화면에 들어오도록 카메라를 설치하세요.<br>
+    • 몸의 옆면이 카메라를 향하도록 해 주세요.<br>
+    • 어깨, 팔꿈치, 골반, 발목이 잘 보이는 옷을 권장합니다.<br>
+    • AI 분석은 참고용이며 자세의 안전성을 보장하지 않습니다.
+  </div>
+</section>
+
+<!-- PUSHUP STATS -->
+<section class="card">
+  <div class="card-title">💪 PUSH-UP STATUS</div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="number" id="sessionReps">0</div>
+      <small>이번 세션</small>
+    </div>
+    <div class="stat">
+      <div class="number" id="totalReps">0</div>
+      <small>전체 횟수</small>
+    </div>
+    <div class="stat">
+      <div class="number" id="todayCount">0</div>
+      <small>오늘 운동 횟수</small>
+    </div>
+  </div>
+</section>
+
+<!-- TOTAL STATS -->
+<section class="card">
+  <div class="card-title">📊 PLAYER STATUS</div>
+  <div class="stats">
+    <div class="stat">
+      <div class="number" id="totalCount">0</div>
+      <small>전체 운동 횟수</small>
+    </div>
+    <div class="stat">
+      <div class="number" id="totalTime">0m</div>
+      <small>누적 운동 시간</small>
+    </div>
+    <div class="stat">
+      <div class="number" id="totalExp">0</div>
+      <small>총 EXP</small>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section class="card">
+  <div class="card-title">🏅 MY WORKOUT HISTORY</div>
+
+  <div class="controls" style="justify-content:flex-end;margin:0 0 12px">
+    <button class="danger" id="clearHistoryBtn">기록 전체 삭제</button>
+  </div>
+
+  <div id="history">
+    <div class="empty">아직 기록이 없습니다.</div>
+  </div>
+</section>
+
+<div class="notice">
+  FIT QUEST 3.0 · AI PUSH-UP EDITION<br>
+  영상은 브라우저 안에서 처리되며 저장하거나 전송하지 않습니다.<br>
+  기록은 현재 브라우저에 저장됩니다.
+</div>
+
+</div>
+
+<script type="module">
+
+// ==================================
+// MediaPipe 불러오기
+// ==================================
+
+import {
+  FilesetResolver,
+  PoseLandmarker
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+// ==================================
+// 기본 요소
+// ==================================
+
+const $ = id => document.getElementById(id);
+
+const video = $("video");
+const canvas = $("poseCanvas");
+const ctx = canvas.getContext("2d");
+
+let poseLandmarker = null;
+let cameraStream = null;
+let cameraRunning = false;
+let animationId = null;
+let lastVideoTime = -1;
+
+const connections = [
+  [0,1],[1,3],[0,2],[2,4],
+  [5,6],
+  [5,7],[7,9],
+  [6,8],[8,10],
+  [5,11],[6,12],
+  [11,12],
+  [11,13],[13,15],
+  [12,14],[14,16],
+  [15,17],[15,19],[15,21],
+  [16,18],[16,20],[16,22],
+  [11,23],[12,24],
+  [23,24],
+  [23,25],[25,27],
+  [24,26],[26,28],
+  [27,29],[29,31],
+  [28,30],[30,32]
+];
+
+// ==================================
+// 저장 데이터
+// ==================================
+
+const KEY = "fitQuestV3";
+
+function getToday() {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("-");
+}
+
+function loadData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+
+    if (
+      saved &&
+      Number.isFinite(saved.exp) &&
+      Number.isFinite(saved.total) &&
+      Array.isArray(saved.history)
+    ) {
+      return {
+        exp: Math.max(0,saved.exp),
+        total: Math.max(0,saved.total),
+        totalReps: Math.max(0,saved.totalReps || 0),
+        history: saved.history.filter(r =>
+          r &&
+          typeof r.date === "string" &&
+          typeof r.name === "string" &&
+          Number.isFinite(r.duration) &&
+          Number.isFinite(r.exp)
+        ).slice(0,500)
+      };
+    }
+  } catch(e) {
+    console.warn(e);
+  }
+
+  return {
+    exp:0,
+    total:0,
+    totalReps:0,
+    history:[]
+  };
+}
+
+let data = loadData();
+
+function saveData() {
+  try {
+    localStorage.setItem(KEY,JSON.stringify(data));
+    return true;
+  } catch(e) {
+    alert("기록 저장에 실패했습니다. 브라우저 저장 공간을 확인해 주세요.");
+    return false;
+  }
+}
+
+// ==================================
+// 타이머
+// ==================================
+
+let duration = 0;
+let remaining = 0;
+let elapsed = 0;
+let endTime = 0;
+let isRunning = false;
+let timerInterval = null;
+let phase = "ready";
+
+function formatTime(total) {
+  total = Math.max(0,Math.ceil(total));
+
+  const h = Math.floor(total/3600);
+  const m = Math.floor((total%3600)/60);
+  const s = total%60;
+
+  return [h,m,s]
+    .map(n=>String(n).padStart(2,"0"))
+    .join(":");
+}
+
+function formatDuration(total) {
+  const h = Math.floor(total/3600);
+  const m = Math.floor((total%3600)/60);
+  const s = total%60;
+
+  if(h) return `${h}시간 ${m}분`;
+  if(m) return `${m}분 ${s}초`;
+  return `${s}초`;
+}
+
+function readDuration() {
+  const h=Number($("hours").value);
+  const m=Number($("minutes").value);
+  const s=Number($("seconds").value);
+
+  if (
+    !Number.isInteger(h) ||
+    !Number.isInteger(m) ||
+    !Number.isInteger(s) ||
+    h<0 || h>99 ||
+    m<0 || m>59 ||
+    s<0 || s>59
+  ) {
+    alert("시간은 0~99, 분과 초는 0~59로 설정해 주세요.");
+    return 0;
+  }
+
+  const total=h*3600+m*60+s;
+
+  if(total<=0) {
+    alert("운동 시간을 1초 이상 설정해 주세요.");
+    return 0;
+  }
+
+  return total;
+}
+
+function updateTimer() {
+  $("timer").textContent=formatTime(remaining);
+
+  const percent=duration
+    ? ((duration-remaining)/duration)*100
+    : 0;
+
+  $("timerBar").style.width=
+    Math.min(100,Math.max(0,percent))+"%";
+}
+
+function updateTimerStatus() {
+  const labels={
+    ready:["READY","운동 시간을 설정해 주세요."],
+    running:["🔥 WORKOUT","운동에 집중하세요!"],
+    paused:["Ⅱ PAUSED","잠시 쉬고 다시 시작할 수 있어요."],
+    finished:["🏆 COMPLETE!","운동 기록이 저장되었습니다."]
+  };
+
+  $("phase").textContent=labels[phase][0];
+  $("timerInfo").textContent=labels[phase][1];
+
+  $("startBtn").disabled=isRunning;
+  $("pauseBtn").disabled=!isRunning;
+  $("finishBtn").disabled=elapsed<=0 || !isRunning;
+}
+
+function startTimer() {
+  if(isRunning) return;
+
+  if(phase==="ready" || phase==="finished") {
+    duration=readDuration();
+    if(!duration) return;
+
+    remaining=duration;
+    elapsed=0;
+  }
+
+  if(remaining<=0) return;
+
+  isRunning=true;
+  phase="running";
+  endTime=Date.now()+remaining*1000;
+
+  updateTimerStatus();
+
+  timerInterval=setInterval(tick,200);
+}
+
+function tick() {
+  if(!isRunning) return;
+
+  remaining=Math.max(0,(endTime-Date.now())/1000);
+  elapsed=duration-remaining;
+
+  updateTimer();
+
+  if(remaining<=0) {
+    remaining=0;
+    elapsed=duration;
+    updateTimer();
+    completeWorkout();
+  }
+}
+
+function pauseTimer() {
+  if(!isRunning) return;
+
+  tick();
+  if(!isRunning) return;
+
+  clearInterval(timerInterval);
+  timerInterval=null;
+
+  isRunning=false;
+  phase="paused";
+
+  updateTimerStatus();
+}
+
+function finishEarly() {
+  if(!isRunning) return;
+
+  if(!confirm("현재까지의 운동 시간을 기록할까요?")) return;
+
+  tick();
+  if(!isRunning) return;
+
+  clearInterval(timerInterval);
+  timerInterval=null;
+
+  isRunning=false;
+  elapsed=duration-remaining;
+
+  completeWorkout();
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerInterval=null;
+
+  isRunning=false;
+  phase="ready";
+  elapsed=0;
+
+  const selected=readDuration();
+
+  duration=selected || 600;
+  remaining=duration;
+
+  updateTimer();
+  updateTimerStatus();
+}
+
+// ==================================
+// 운동 완료 및 기록
+// ==================================
+
+function completeWorkout() {
+  if(duration<=0 || elapsed<=0) return;
+
+  clearInterval(timerInterval);
+  timerInterval=null;
+
+  isRunning=false;
+  phase="finished";
+
+  const actualSeconds=Math.max(
+    1,Math.min(duration,Math.floor(elapsed))
+  );
+
+  const name=$("exerciseName").value.trim() || "팔굽혀펴기";
+
+  const reward=Math.max(
+    1,Math.floor(actualSeconds/60)*10
+  );
+
+  const now=new Date();
+
+  data.history.unshift({
+    id:Date.now()+"-"+Math.random().toString(36).slice(2,8),
+    date:getToday(),
+    time:now.toLocaleTimeString("ko-KR"),
+    name:name,
+    duration:actualSeconds,
+    exp:reward,
+    reps:sessionReps
+  });
+
+  data.history=data.history.slice(0,500);
+  data.exp+=reward;
+  data.total++;
+  data.totalReps+=sessionReps;
+
+  saveData();
+  updateProfile();
+
+  remaining=0;
+
+  $("timer").textContent="CLEAR!";
+  $("timerBar").style.width="100%";
+
+  updateTimerStatus();
+
+  alert(
+    `🎉 운동 완료!\n${name}\n운동 시간: ${formatDuration(actualSeconds)}\n팔굽혀펴기: ${sessionReps}회\n+${reward} EXP`
+  );
+
+  sessionReps=0;
+  $("sessionReps").textContent="0";
+  $("repCount").textContent="0";
+}
+
+// ==================================
+// MediaPipe 초기화
+// ==================================
+
+async function initializePose() {
+  if(poseLandmarker) return;
+
+  $("aiStatus").textContent="AI 모델 불러오는 중...";
+
+  const vision=await FilesetResolver.forVisionTasks(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+  );
+
+  poseLandmarker=await PoseLandmarker.createFromOptions(
+    vision,
+    {
+      baseOptions:{
+        modelAssetPath:
+          "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+        delegate:"CPU"
+      },
+      runningMode:"VIDEO",
+      numPoses:1,
+      minPoseDetectionConfidence:0.5,
+      minPosePresenceConfidence:0.5,
+      minTrackingConfidence:0.5
+    }
+  );
+}
+
+// ==================================
+// 카메라
+// ==================================
+
+async function startCamera() {
+  $("cameraBtn").disabled=true;
+
+  try {
+    if(!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("HTTPS 환경에서 실행해 주세요.");
+    }
+
+    await initializePose();
+
+    cameraStream=await navigator.mediaDevices.getUserMedia({
+      video:{
+        facingMode:"user",
+        width:{ideal:1280},
+        height:{ideal:720}
+      },
+      audio:false
+    });
+
+    video.srcObject=cameraStream;
+    await video.play();
+
+    canvas.width=video.videoWidth;
+    canvas.height=video.videoHeight;
+
+    $("cameraStage").classList.add("active");
+
+    cameraRunning=true;
+    lastVideoTime=-1;
+
+    $("cameraBtn").disabled=true;
+    $("cameraOffBtn").disabled=false;
+
+    $("aiStatus").textContent="전신 인식 중";
+    $("coachText").textContent="몸 전체가 화면에 보이도록 해 주세요.";
+
+    poseLoop();
+
+  } catch(error) {
+    console.error(error);
+
+    stopCamera();
+
+    if(error.name==="NotAllowedError") {
+      $("aiStatus").textContent="카메라 권한 거부";
+      $("coachText").textContent="브라우저에서 카메라 권한을 허용해 주세요.";
+    } else if(error.name==="NotFoundError") {
+      $("aiStatus").textContent="카메라 없음";
+      $("coachText").textContent="사용 가능한 카메라를 찾지 못했습니다.";
+    } else {
+      $("aiStatus").textContent="실행 오류";
+      $("coachText").textContent=error.message;
+    }
+  } finally {
+    if(!cameraRunning) $("cameraBtn").disabled=false;
+  }
+}
+
+function stopCamera() {
+  cameraRunning=false;
+
+  if(animationId!==null) {
+    cancelAnimationFrame(animationId);
+    animationId=null;
+  }
+
+  if(cameraStream) {
+    cameraStream.getTracks().forEach(track=>track.stop());
+    cameraStream=null;
+  }
+
+  video.pause();
+  video.srcObject=null;
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  $("cameraStage").classList.remove("active");
+
+  $("cameraBtn").disabled=false;
+  $("cameraOffBtn").disabled=true;
+
+  $("aiStatus").textContent="대기 중";
+  $("poseStatus").textContent="분석 대기";
+  $("elbowAngle").textContent="--°";
+  $("bodyStatus").textContent="--";
+  $("movementStatus").textContent="대기 중";
+  $("coachText").textContent="카메라를 켜 주세요.";
+
+  previousPosePhase="unknown";
+  bottomDetected=false;
+  lastCountTime=0;
+}
+
+// ==================================
+// 관절 연결선
+// ==================================
+
+function drawPose(landmarks) {
+  const w=canvas.width;
+  const h=canvas.height;
+
+  ctx.lineWidth=4;
+  ctx.strokeStyle="#45f0ad";
+  ctx.lineCap="round";
+
+  for(const [aIndex,bIndex] of connections) {
+    const a=landmarks[aIndex];
+    const b=landmarks[bIndex];
+
+    if((a.visibility ?? 0)<0.35 ||
+       (b.visibility ?? 0)<0.35) continue;
+
+    ctx.beginPath();
+    ctx.moveTo(a.x*w,a.y*h);
+    ctx.lineTo(b.x*w,b.y*h);
+    ctx.stroke();
+  }
+
+  landmarks.forEach((p,index)=>{
+    if((p.visibility ?? 0)<0.35) return;
+
+    ctx.beginPath();
+    ctx.arc(p.x*w,p.y*h,index>=11?6:4,0,Math.PI*2);
+
+    ctx.fillStyle="#ffe45c";
+    ctx.fill();
+
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+  });
+}
+
+// ==================================
+// 각도 계산
+// ==================================
+
+function calculateAngle(a,b,c) {
+  const ab={
+    x:a.x-b.x,
+    y:a.y-b.y
+  };
+
+  const cb={
+    x:c.x-b.x,
+    y:c.y-b.y
+  };
+
+  const dot=ab.x*cb.x+ab.y*cb.y;
+
+  const magA=Math.hypot(ab.x,ab.y);
+  const magB=Math.hypot(cb.x,cb.y);
+
+  if(!magA || !magB) return null;
+
+  const cos=Math.max(-1,Math.min(1,dot/(magA*magB)));
+
+  return Math.acos(cos)*180/Math.PI;
+}
+
+function visible(p) {
+  return (p.visibility ?? 0)>=0.5;
+}
+
+// ==================================
+// 팔굽혀펴기 자세 분석
+// ==================================
+
+let previousPosePhase="unknown";
+let bottomDetected=false;
+let lastCountTime=0;
+let sessionReps=0;
+
+function analyzePushup(landmarks) {
+
+  // 오른쪽 관절
+  const right={
+    shoulder:landmarks[12],
+    elbow:landmarks[14],
+    wrist:landmarks[16],
+    hip:landmarks[24],
+    ankle:landmarks[28]
+  };
+
+  // 왼쪽 관절
+  const left={
+    shoulder:landmarks[11],
+    elbow:landmarks[13],
+    wrist:landmarks[15],
+    hip:landmarks[23],
+    ankle:landmarks[27]
+  };
+
+  // 잘 보이는 쪽 선택
+  const sides=[right,left].filter(side=>
+    visible(side.shoulder) &&
+    visible(side.elbow) &&
+    visible(side.wrist) &&
+    visible(side.hip) &&
+    visible(side.ankle)
+  );
+
+  if(sides.length===0) {
+    $("poseStatus").textContent="관절 인식 부족";
+    $("coachText").textContent="옆모습으로 전신을 보여주세요.";
+    $("bodyStatus").textContent="확인 불가";
+    $("elbowAngle").textContent="--°";
+    $("movementStatus").textContent="인식 대기";
+    previousPosePhase="unknown";
+    bottomDetected=false;
+    return;
+  }
+
+  const side=sides[0];
+
+  const elbowAngle=calculateAngle(
+    side.shoulder,
+    side.elbow,
+    side.wrist
+  );
+
+  const bodyAngle=calculateAngle(
+    side.shoulder,
+    side.hip,
+    side.ankle
+  );
+
+  if(elbowAngle===null || bodyAngle===null) return;
+
+  $("elbowAngle").textContent=
+    Math.round(elbowAngle)+"°";
+
+  // 몸통 정렬
+  const bodyAligned=bodyAngle>=155;
+
+  $("bodyStatus").textContent=
+    bodyAligned ? "양호" : "확인 필요";
+
+  $("bodyStatus").style.color=
+    bodyAligned ? "#45f0ad" : "#ff7185";
+
+  // 자세 안내
+  let poseMessage="";
+  let poseLabel="";
+
+  if(!bodyAligned) {
+    poseMessage="머리부터 발목까지 몸을 일직선에 가깝게 유지해 보세요.";
+    poseLabel="몸통 정렬 확인";
+  } else if(elbowAngle<95) {
+    poseMessage="좋아요! 천천히 올라와 보세요.";
+    poseLabel="내려간 자세";
+  } else if(elbowAngle>150) {
+    poseMessage="좋아요! 팔을 편 자세입니다.";
+    poseLabel="올라간 자세";
+  } else {
+    poseMessage="천천히 내려가거나 올라오는 동작을 이어가세요.";
+    poseLabel="동작 진행 중";
+  }
+
+  $("coachText").textContent=poseMessage;
+  $("poseStatus").textContent=poseLabel;
+
+  // 팔굽혀펴기 동작 단계
+  let current="transition";
+
+  if(elbowAngle<95) {
+    current="down";
+  } else if(elbowAngle>150) {
+    current="up";
+  }
+
+  $("movementStatus").textContent=
+    current==="down" ? "⬇ DOWN" :
+    current==="up" ? "⬆ UP" : "이동 중";
+
+  // 내려간 상태에서 올라오면 1회 인정
+  if(current==="down" && bodyAligned) {
+    bottomDetected=true;
+  }
+
+  if(
+    current==="up" &&
+    bottomDetected &&
+    bodyAligned &&
+    Date.now()-lastCountTime>700
+  ) {
+    sessionReps++;
+    lastCountTime=Date.now();
+    bottomDetected=false;
+
+    $("repCount").textContent=sessionReps;
+    $("sessionReps").textContent=sessionReps;
+  }
+
+  // 몸통이 정렬되지 않은 경우 횟수 인정 안 함
+  if(!bodyAligned && current==="up") {
+    bottomDetected=false;
+  }
+
+  previousPosePhase=current;
+}
+
+// ==================================
+// 실시간 영상 분석
+// ==================================
+
+function poseLoop() {
+  if(!cameraRunning) return;
+
+  if(
+    video.readyState>=2 &&
+    video.currentTime!==lastVideoTime
+  ) {
+    lastVideoTime=video.currentTime;
+
+    try {
+      const result=poseLandmarker.detectForVideo(
+        video,
+        performance.now()
+      );
+
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      if(result.landmarks && result.landmarks.length>0) {
+        const landmarks=result.landmarks[0];
+
+        drawPose(landmarks);
+        analyzePushup(landmarks);
+
+        $("aiStatus").textContent="전신 인식 성공";
+
+      } else {
+        $("aiStatus").textContent="사람을 찾는 중";
+        $("poseStatus").textContent="전신을 보여주세요.";
+        $("coachText").textContent="카메라와 적당한 거리를 유지해 주세요.";
+        $("elbowAngle").textContent="--°";
+        $("bodyStatus").textContent="확인 불가";
+        $("movementStatus").textContent="인식 대기";
+
+        previousPosePhase="unknown";
+        bottomDetected=false;
+      }
+
+    } catch(error) {
+      console.error(error);
+      $("aiStatus").textContent="분석 오류";
+      $("coachText").textContent="인식 오류가 발생했습니다.";
+    }
+  }
+
+  animationId=requestAnimationFrame(poseLoop);
+}
+
+// ==================================
+// 운동 기록 및 통계
+// ==================================
+
+function updateProfile() {
+  const level=Math.floor(data.exp/100)+1;
+  const exp=data.exp%100;
+
+  $("levelText").textContent=`LEVEL ${level}`;
+  $("expText").textContent=`${exp} / 100 EXP`;
+  $("expBar").style.width=exp+"%";
+
+  $("totalExp").textContent=data.exp;
+  $("totalCount").textContent=data.total;
+  $("totalReps").textContent=data.totalReps;
+
+  const todayCount=data.history.filter(
+    r=>r.date===getToday()
+  ).length;
+
+  $("todayCount").textContent=todayCount;
+
+  const totalSeconds=data.history.reduce(
+    (sum,r)=>sum+r.duration,0
+  );
+
+  const totalMinutes=Math.floor(totalSeconds/60);
+  const hours=Math.floor(totalMinutes/60);
+  const minutes=totalMinutes%60;
+
+  $("totalTime").textContent=
+    hours ? `${hours}h ${minutes}m` : `${minutes}m`;
+
+  renderHistory();
+}
+
+function renderHistory() {
+  const box=$("history");
+  box.replaceChildren();
+
+  if(data.history.length===0) {
+    const empty=document.createElement("div");
+    empty.className="empty";
+    empty.textContent="아직 저장된 운동 기록이 없습니다.";
+    box.appendChild(empty);
+    return;
+  }
+
+  data.history.forEach(record=>{
+    const item=document.createElement("div");
+    item.className="history-item";
+
+    const info=document.createElement("div");
+    info.className="history-info";
+
+    const title=document.createElement("strong");
+    title.textContent="🏅 "+record.name;
+
+    const detail=document.createElement("small");
+    detail.textContent=
+      `${record.date} · ${record.time} · ${formatDuration(record.duration)} · ${record.reps || 0}회`;
+
+    info.append(title,detail);
+
+    const right=document.createElement("div");
+    right.className="history-right";
+
+    const exp=document.createElement("strong");
+    exp.textContent=`+${record.exp} EXP`;
+
+    const del=document.createElement("button");
+    del.className="delete-item";
+    del.textContent="삭제";
+
+    del.addEventListener("click",()=>{
+      if(!confirm("이 기록을 삭제할까요?")) return;
+
+      data.history=data.history.filter(
+        r=>r.id!==record.id
+      );
+
+      data.exp=Math.max(0,data.exp-record.exp);
+      data.total=Math.max(0,data.total-1);
+      data.totalReps=Math.max(
+        0,data.totalReps-(record.reps || 0)
+      );
+
+      saveData();
+      updateProfile();
+    });
+
+    right.append(exp,del);
+    item.append(info,right);
+    box.appendChild(item);
+  });
+}
+
+// ==================================
+// 전체 기록 삭제
+// ==================================
+
+$("clearHistoryBtn").addEventListener("click",()=>{
+  if(!confirm("모든 운동 기록과 경험치를 삭제할까요?")) return;
+
+  data={
+    exp:0,
+    total:0,
+    totalReps:0,
+    history:[]
+  };
+
+  saveData();
+  updateProfile();
+});
+
+// ==================================
+// 버튼 이벤트
+// ==================================
+
+$("startBtn").addEventListener("click",startTimer);
+$("pauseBtn").addEventListener("click",pauseTimer);
+$("finishBtn").addEventListener("click",finishEarly);
+$("resetBtn").addEventListener("click",resetTimer);
+
+$("cameraBtn").addEventListener("click",startCamera);
+$("cameraOffBtn").addEventListener("click",stopCamera);
+
+["hours","minutes","seconds"].forEach(id=>{
+  $(id).addEventListener("change",()=>{
+    if(isRunning || phase==="paused") return;
+    resetTimer();
+  });
+});
+
+// 페이지 종료 시 카메라 해제
+window.addEventListener("pagehide",stopCamera);
+
+// ==================================
+// 최초 실행
+// ==================================
+
+updateProfile();
+resetTimer();
+
+</script>
+</body>
+</html>
+
